@@ -80,9 +80,6 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="heroQuickTopupBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-white text-purple-700 hover:bg-pink-50 font-bold text-sm shadow-md transition">
-              + Top Up with QR
-            </button>
           </div>
         </div>
 
@@ -135,7 +132,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-purple-950">Your Details</h2>
-            <p class="text-xs text-purple-600">Enter your name and email before logging usage or paying with QR.</p>
+            <p class="text-xs text-purple-600">Enter your name and email before logging credit usage or top-ups.</p>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -158,142 +155,46 @@
       </form>
     </section>
 
-    <!-- 3. Main Action Card with 2 Big Tabs: Log Usage | Top Up with QR -->
-    <section class="rounded-3xl bg-white border border-purple-200/80 shadow-lg shadow-purple-100/70 overflow-hidden">
-      <!-- Big Tab Switcher -->
-      <div class="grid grid-cols-2 p-2 bg-purple-50/80 border-b border-purple-100 gap-2">
-        <button id="tabUsageBtn" type="button" class="py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
-          </svg>
-          <span>Log Usage</span>
-        </button>
-        <button id="tabTopupBtn" type="button" class="py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-purple-700 hover:bg-white/70">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-          </svg>
-          <span>Top Up with QR</span>
-        </button>
-      </div>
-
-      <!-- TAB 1: Log Usage -->
-      <div id="tabUsagePanel" class="p-6 sm:p-8">
-        <form id="usageForm" class="max-w-xl mx-auto space-y-5">
-          <div class="text-center">
-            <h3 class="text-lg font-extrabold text-purple-950">Subtract Credits Used</h3>
-            <p class="text-xs sm:text-sm text-purple-600 mt-0.5">Record how many credits you used, or enter your new remaining balance.</p>
-          </div>
-
-          <!-- Toggle: Amount Used vs New Balance -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="usageAmountInput" id="usageAmountLabel" class="text-xs font-bold text-purple-900">Credits Used <span class="text-pink-500">*</span></label>
-              <div class="inline-flex rounded-xl bg-purple-100/80 p-1 text-xs font-semibold">
-                <button type="button" id="usageModeDeltaBtn" class="px-3 py-1 rounded-lg bg-white text-purple-900 shadow-sm transition">Amount Used</button>
-                <button type="button" id="usageModeBalanceBtn" class="px-3 py-1 rounded-lg text-purple-600 hover:text-purple-900 transition">New Balance</button>
-              </div>
-            </div>
-            <input id="usageAmountInput" type="number" step="any" required placeholder="e.g. 50"
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-200 bg-purple-50/40 text-lg font-bold text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:border-pink-500 transition" />
-            <p id="usagePreviewText" class="mt-2 text-xs font-medium text-purple-600 min-h-[1rem]"></p>
-          </div>
-
-          <div>
-            <label for="usageNoteInput" class="block text-xs font-bold text-purple-900 mb-1.5">AI Tool / Note <span class="font-normal text-purple-400">(optional)</span></label>
-            <input id="usageNoteInput" type="text" placeholder="e.g. Midjourney images, Video generation, ChatGPT"
-              class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
-          </div>
-
-          <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-base shadow-lg shadow-pink-500/25 transition">
-            Save Usage
-          </button>
-        </form>
-      </div>
-
-      <!-- TAB 2: Top Up with QR (Malaysia National QR / DuitNow) -->
-      <div id="tabTopupPanel" class="hidden p-6 sm:p-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start">
-
-          <!-- QR Code Display Card -->
-          <div class="flex flex-col items-center">
-            <!-- DuitNow-style Pink Frame -->
-            <div class="w-full max-w-xs rounded-3xl bg-[#ED0066] p-4 shadow-xl shadow-pink-500/25 text-center">
-              <div class="bg-white rounded-2xl p-3 flex items-center justify-center min-h-[240px] relative overflow-hidden">
-                <img id="qrCodeImg"
-                  src="image_a04efa.png"
-                  alt="Malaysia National QR Code"
-                  class="w-full h-auto max-h-64 object-contain rounded-lg"
-                />
-                <!-- Fallback placeholder shown only if local image path fails to load -->
-                <div id="qrFallbackBox" class="hidden flex-col items-center justify-center gap-3 p-4 text-center">
-                  <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-                    </svg>
-                  </div>
-                  <p class="text-xs font-semibold text-purple-900">QR image preview unavailable here.</p>
-                  <p class="text-[11px] text-purple-500">Upload <code>image_a04efa.png</code> next to <code>index.html</code> or tap below to load it.</p>
-                </div>
-              </div>
-              <p class="mt-3 text-white font-bold text-sm tracking-wide">Malaysia National QR</p>
-            </div>
-
-            <!-- Receiving Account Info -->
-            <div class="mt-4 w-full max-w-xs rounded-2xl bg-purple-50 border border-purple-200 px-4 py-3 text-center">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-purple-500">Receiving Account</p>
-              <p class="text-sm font-bold text-purple-950 mt-0.5">Pay&amp;Save Account</p>
-              <p class="text-sm font-mono font-semibold text-pink-600">*******3735</p>
-            </div>
-
-            <!-- Upload / Replace QR photo button -->
-            <div class="mt-3">
-              <label for="qrUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-purple-200 text-purple-700 hover:bg-pink-50 transition">
-                <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                <span>Upload / Replace QR Photo</span>
-              </label>
-              <input id="qrUploadInput" type="file" accept="image/*" class="hidden" />
-            </div>
-          </div>
-
-          <!-- Instructions + Submit Top-Up Form -->
-          <div class="space-y-5">
-            <div class="rounded-2xl bg-gradient-to-br from-pink-50 to-purple-50 border border-pink-200/80 p-4 space-y-2">
-              <h3 class="text-sm font-extrabold text-purple-950">How to Top Up</h3>
-              <ol class="text-xs sm:text-sm text-purple-800 space-y-1.5 list-decimal list-inside">
-                <li>Scan the QR code using your banking app or e-wallet.</li>
-                <li>Enter the amount and pay to <strong>Pay&amp;Save Account *******3735</strong>.</li>
-                <li>Fill in the credits purchased and payment reference below to log your top-up.</li>
-              </ol>
-            </div>
-
-            <form id="topupForm" class="space-y-4">
-              <div>
-                <label for="topupCreditsInput" class="block text-xs font-bold text-purple-900 mb-1.5">Credits Purchased <span class="text-pink-500">*</span></label>
-                <input id="topupCreditsInput" type="number" step="any" min="0.01" required placeholder="e.g. 1000"
-                  class="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 bg-purple-50/40 text-base font-bold text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:border-pink-500 transition" />
-              </div>
-
-              <div>
-                <label for="topupAmountRmInput" class="block text-xs font-bold text-purple-900 mb-1.5">Amount Paid (RM) <span class="font-normal text-purple-400">(optional)</span></label>
-                <input id="topupAmountRmInput" type="number" step="0.01" min="0" placeholder="e.g. 50.00"
-                  class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
-              </div>
-
-              <div>
-                <label for="topupRefInput" class="block text-xs font-bold text-purple-900 mb-1.5">Payment Reference No. <span class="text-pink-500">*</span></label>
-                <input id="topupRefInput" type="text" required placeholder="e.g. TNG12345678 / DuitNow Ref"
-                  class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
-              </div>
-
-              <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition">
-                I've Paid — Submit Top-Up
-              </button>
-            </form>
-          </div>
+    <!-- 3. Single Main Action Card: Log Usage, Add Credits, or Set New Balance -->
+    <section class="rounded-3xl bg-white border border-purple-200/80 shadow-lg shadow-purple-100/70 overflow-hidden p-6 sm:p-8">
+      <form id="entryForm" class="max-w-xl mx-auto space-y-5">
+        <div class="text-center">
+          <h3 class="text-lg font-extrabold text-purple-950">Log Credits</h3>
+          <p class="text-xs sm:text-sm text-purple-600 mt-0.5">Record credits used, add new credits, or enter your remaining balance directly.</p>
         </div>
-      </div>
+
+        <!-- 3-Way Mode Toggle -->
+        <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-purple-100/80 p-1.5 text-xs sm:text-sm font-bold">
+          <button type="button" id="modeUsageBtn" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-sm transition">
+            Usage (-)
+          </button>
+          <button type="button" id="modeTopupBtn" class="py-2.5 px-2 rounded-xl text-purple-700 hover:bg-white/70 transition">
+            Add Credits (+)
+          </button>
+          <button type="button" id="modeBalanceBtn" class="py-2.5 px-2 rounded-xl text-purple-700 hover:bg-white/70 transition">
+            New Balance
+          </button>
+        </div>
+
+        <!-- Amount Input -->
+        <div>
+          <label for="entryAmountInput" id="entryAmountLabel" class="block text-xs font-bold text-purple-900 mb-1.5">Credits Used <span class="text-pink-500">*</span></label>
+          <input id="entryAmountInput" type="number" step="any" required placeholder="e.g. 50"
+            class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-200 bg-purple-50/40 text-lg font-bold text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:border-pink-500 transition" />
+          <p id="entryPreviewText" class="mt-2 text-xs font-medium text-purple-600 min-h-[1rem]"></p>
+        </div>
+
+        <!-- Optional Note / Tool -->
+        <div>
+          <label for="entryNoteInput" class="block text-xs font-bold text-purple-900 mb-1.5">AI Tool / Note <span class="font-normal text-purple-400">(optional)</span></label>
+          <input id="entryNoteInput" type="text" placeholder="e.g. Midjourney, ChatGPT, Runway"
+            class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-base shadow-lg shadow-pink-500/25 transition">
+          Save Entry
+        </button>
+      </form>
     </section>
 
     <!-- 4. Simple Activity History Table -->
@@ -301,13 +202,13 @@
       <div class="p-5 sm:p-6 border-b border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-purple-950">Activity History</h2>
-          <p class="text-xs text-purple-600">Shared live log of all usage and QR top-ups</p>
+          <p class="text-xs text-purple-600">Shared live log of all credit usage and top-ups</p>
         </div>
         <div class="relative">
           <svg class="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
           </svg>
-          <input id="searchLogInput" type="text" placeholder="Search name, email, ref..."
+          <input id="searchLogInput" type="text" placeholder="Search name, email, note..."
             class="w-full sm:w-64 pl-10 pr-4 py-2.5 rounded-2xl border border-purple-200 bg-purple-50/40 text-xs sm:text-sm text-purple-950 placeholder:text-purple-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
         </div>
       </div>
@@ -321,7 +222,7 @@
               <th class="px-5 py-3.5">Type</th>
               <th class="px-5 py-3.5 text-right">Credits Change</th>
               <th class="px-5 py-3.5 text-right">Balance After</th>
-              <th class="px-5 py-3.5">Note / Ref</th>
+              <th class="px-5 py-3.5">Note</th>
               <th class="px-5 py-3.5 text-right">Delete</th>
             </tr>
           </thead>
@@ -336,7 +237,7 @@
           </svg>
         </div>
         <p class="text-sm font-bold text-purple-900">No activity yet</p>
-        <p class="text-xs text-purple-500 mt-1">Starting balance is 0. Use <strong>Top Up with QR</strong> to add your first credits!</p>
+        <p class="text-xs text-purple-500 mt-1">Starting balance is 0. Use <strong>Add Credits (+)</strong> above to log your first top-up!</p>
       </div>
     </section>
 
@@ -382,7 +283,7 @@
 
     let logs = [];
     let userProfile = { name: '', email: '' };
-    let usageMode = 'delta'; // 'delta' | 'balance'
+    let entryMode = 'usage'; // 'usage' | 'topup' | 'balance'
     let pendingDeleteId = null;
 
     const $ = (id) => document.getElementById(id);
@@ -531,7 +432,7 @@
       const q = $('searchLogInput').value.trim().toLowerCase();
       const filtered = m.logsNewestFirst.filter(entry => {
         if (!q) return true;
-        const hay = `${entry.name || ''} ${entry.email || ''} ${entry.type || ''} ${entry.note || ''} ${entry.reference || ''}`.toLowerCase();
+        const hay = `${entry.name || ''} ${entry.email || ''} ${entry.type || ''} ${entry.note || ''}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -547,14 +448,10 @@
           const delta = Number(entry.delta) || 0;
           const isTopup = delta > 0;
           const typeBadge = isTopup
-            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">QR Top-Up</span>'
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Top-Up</span>'
             : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-700">Usage</span>';
 
-          const noteParts = [];
-          if (entry.amountRm) noteParts.push(`RM ${Number(entry.amountRm).toFixed(2)}`);
-          if (entry.reference) noteParts.push(`Ref: ${entry.reference}`);
-          if (entry.note) noteParts.push(entry.note);
-          const noteDisplay = noteParts.join(' • ') || '—';
+          const noteDisplay = entry.note || '—';
 
           return `
             <tr class="hover:bg-pink-50/40 transition-colors">
@@ -592,20 +489,23 @@
         });
       }
 
-      updateUsagePreview();
+      updateEntryPreview();
     }
 
-    function updateUsagePreview() {
-      const val = parseFloat($('usageAmountInput').value);
-      const preview = $('usagePreviewText');
+    function updateEntryPreview() {
+      const val = parseFloat($('entryAmountInput').value);
+      const preview = $('entryPreviewText');
       if (isNaN(val)) {
         preview.textContent = '';
         return;
       }
       const { balance } = computeMetrics();
-      if (usageMode === 'balance') {
+      if (entryMode === 'balance') {
         const diff = val - balance;
         preview.innerHTML = `Change: <strong class="${diff >= 0 ? 'text-emerald-600' : 'text-pink-600'}">${diff >= 0 ? '+' : ''}${formatNum(diff)} credits</strong> from current (${formatNum(balance)})`;
+      } else if (entryMode === 'topup') {
+        const next = balance + Math.abs(val);
+        preview.innerHTML = `New remaining balance: <strong class="text-emerald-700">${formatNum(next)} credits</strong>`;
       } else {
         const next = balance - Math.abs(val);
         preview.innerHTML = `New remaining balance: <strong class="text-purple-900">${formatNum(next)} credits</strong>`;
@@ -638,48 +538,34 @@
       }
     }
 
-    // Tab switching
-    function switchTab(tab) {
-      const activeCls = 'py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md';
-      const idleCls = 'py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-purple-700 hover:bg-white/70';
-      if (tab === 'topup') {
-        $('tabTopupBtn').className = activeCls;
-        $('tabUsageBtn').className = idleCls;
-        $('tabTopupPanel').classList.remove('hidden');
-        $('tabUsagePanel').classList.add('hidden');
+    // Entry mode toggle (Usage / Add Credits / New Balance)
+    function setEntryMode(mode) {
+      entryMode = mode;
+      const activeCls = 'py-2.5 px-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-sm transition';
+      const idleCls = 'py-2.5 px-2 rounded-xl text-purple-700 hover:bg-white/70 transition';
+
+      $('modeUsageBtn').className = mode === 'usage' ? activeCls : idleCls;
+      $('modeTopupBtn').className = mode === 'topup' ? activeCls : idleCls;
+      $('modeBalanceBtn').className = mode === 'balance' ? activeCls : idleCls;
+
+      if (mode === 'usage') {
+        $('entryAmountLabel').innerHTML = 'Credits Used <span class="text-pink-500">*</span>';
+        $('entryAmountInput').placeholder = 'e.g. 50';
+      } else if (mode === 'topup') {
+        $('entryAmountLabel').innerHTML = 'Credits to Add <span class="text-pink-500">*</span>';
+        $('entryAmountInput').placeholder = 'e.g. 500';
       } else {
-        $('tabUsageBtn').className = activeCls;
-        $('tabTopupBtn').className = idleCls;
-        $('tabUsagePanel').classList.remove('hidden');
-        $('tabTopupPanel').classList.add('hidden');
+        $('entryAmountLabel').innerHTML = 'New Remaining Balance <span class="text-pink-500">*</span>';
+        $('entryAmountInput').placeholder = 'e.g. 450';
       }
+
+      updateEntryPreview();
     }
 
-    $('tabUsageBtn').addEventListener('click', () => switchTab('usage'));
-    $('tabTopupBtn').addEventListener('click', () => switchTab('topup'));
-    $('heroQuickTopupBtn').addEventListener('click', () => {
-      switchTab('topup');
-      $('tabTopupPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-
-    // Usage mode toggle
-    $('usageModeDeltaBtn').addEventListener('click', () => {
-      usageMode = 'delta';
-      $('usageModeDeltaBtn').className = 'px-3 py-1 rounded-lg bg-white text-purple-900 shadow-sm transition';
-      $('usageModeBalanceBtn').className = 'px-3 py-1 rounded-lg text-purple-600 hover:text-purple-900 transition';
-      $('usageAmountLabel').innerHTML = 'Credits Used <span class="text-pink-500">*</span>';
-      $('usageAmountInput').placeholder = 'e.g. 50';
-      updateUsagePreview();
-    });
-    $('usageModeBalanceBtn').addEventListener('click', () => {
-      usageMode = 'balance';
-      $('usageModeBalanceBtn').className = 'px-3 py-1 rounded-lg bg-white text-purple-900 shadow-sm transition';
-      $('usageModeDeltaBtn').className = 'px-3 py-1 rounded-lg text-purple-600 hover:text-purple-900 transition';
-      $('usageAmountLabel').innerHTML = 'New Remaining Balance <span class="text-pink-500">*</span>';
-      $('usageAmountInput').placeholder = 'e.g. 450';
-      updateUsagePreview();
-    });
-    $('usageAmountInput').addEventListener('input', updateUsagePreview);
+    $('modeUsageBtn').addEventListener('click', () => setEntryMode('usage'));
+    $('modeTopupBtn').addEventListener('click', () => setEntryMode('topup'));
+    $('modeBalanceBtn').addEventListener('click', () => setEntryMode('balance'));
+    $('entryAmountInput').addEventListener('input', updateEntryPreview);
 
     // Profile events
     $('profileForm').addEventListener('submit', (e) => {
@@ -698,16 +584,24 @@
       $('userNameInput').focus();
     });
 
-    // Usage submit
-    $('usageForm').addEventListener('submit', async (e) => {
+    // Main Entry submit (Usage, Add Credits, or New Balance)
+    $('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!requireProfile()) return;
-      const val = parseFloat($('usageAmountInput').value);
-      const note = $('usageNoteInput').value.trim();
+      const val = parseFloat($('entryAmountInput').value);
+      const note = $('entryNoteInput').value.trim();
       if (isNaN(val)) return;
 
       const { balance } = computeMetrics();
-      const delta = usageMode === 'balance' ? (val - balance) : -Math.abs(val);
+      let delta = 0;
+      if (entryMode === 'balance') {
+        delta = val - balance;
+      } else if (entryMode === 'topup') {
+        delta = Math.abs(val);
+      } else {
+        delta = -Math.abs(val);
+      }
+
       if (delta === 0) {
         showToast('No change from current balance', 'info');
         return;
@@ -719,71 +613,15 @@
           email: userProfile.email,
           type: delta > 0 ? 'topup' : 'usage',
           delta,
-          note: note || (usageMode === 'balance' ? `Set balance to ${formatNum(val)}` : ''),
-          reference: ''
+          note: note || (entryMode === 'balance' ? `Set balance to ${formatNum(val)}` : '')
         });
-        $('usageAmountInput').value = '';
-        $('usageNoteInput').value = '';
-        showToast('Usage saved!');
+        $('entryAmountInput').value = '';
+        $('entryNoteInput').value = '';
+        showToast(delta > 0 ? `+${formatNum(delta)} credits added!` : 'Usage saved!');
       } catch (err) {
         console.error(err);
-        showToast('Failed to save usage', 'error');
+        showToast('Failed to save entry', 'error');
       }
-    });
-
-    // Top-Up with QR submit
-    $('topupForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!requireProfile()) return;
-      const credits = parseFloat($('topupCreditsInput').value);
-      const amountRm = $('topupAmountRmInput').value ? parseFloat($('topupAmountRmInput').value) : null;
-      const reference = $('topupRefInput').value.trim();
-      if (isNaN(credits) || credits <= 0 || !reference) {
-        showToast('Please enter credits purchased and payment reference', 'error');
-        return;
-      }
-
-      try {
-        await addLogEntry({
-          name: userProfile.name,
-          email: userProfile.email,
-          type: 'topup',
-          delta: Math.abs(credits),
-          amountRm,
-          reference,
-          note: 'Malaysia National QR Top-Up'
-        });
-        $('topupCreditsInput').value = '';
-        $('topupAmountRmInput').value = '';
-        $('topupRefInput').value = '';
-        showToast(`+${formatNum(credits)} credits added!`);
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to submit top-up', 'error');
-      }
-    });
-
-    // QR image fallback & upload/replace handler
-    const qrImg = $('qrCodeImg');
-    const qrFallback = $('qrFallbackBox');
-    qrImg.addEventListener('error', () => {
-      qrImg.classList.add('hidden');
-      qrFallback.classList.remove('hidden');
-      qrFallback.classList.add('flex');
-    });
-
-    $('qrUploadInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        qrImg.src = ev.target.result;
-        qrImg.classList.remove('hidden');
-        qrFallback.classList.add('hidden');
-        qrFallback.classList.remove('flex');
-        showToast('QR photo updated');
-      };
-      reader.readAsDataURL(file);
     });
 
     // Search filter
@@ -815,7 +653,7 @@
         showToast('No activity to export yet', 'info');
         return;
       }
-      const headers = ['Date/Time', 'Name', 'Email', 'Type', 'Credits Change', 'Balance After', 'Amount RM', 'Reference', 'Note'];
+      const headers = ['Date/Time', 'Name', 'Email', 'Type', 'Credits Change', 'Balance After', 'Note'];
       const rows = m.logsNewestFirst.map(e => [
         e.timestamp,
         `"${String(e.name || '').replace(/"/g, '""')}"`,
@@ -823,8 +661,6 @@
         e.type,
         e.delta,
         m.snapshotMap[e.id],
-        e.amountRm || '',
-        `"${String(e.reference || '').replace(/"/g, '""')}"`,
         `"${String(e.note || '').replace(/"/g, '""')}"`
       ].join(','));
       const csv = [headers.join(','), ...rows].join('\n');
