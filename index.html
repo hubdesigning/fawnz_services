@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Credit Tracker — Pink &amp; Purple Shared Pool</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Soft blush/lavender theme background */
+    body {
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #fae8ff 100%);
+      background-attachment: fixed;
+    }
+    .progress-fill { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen text-purple-950 font-sans antialiased">
+
+  <!-- Simple Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-purple-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center shadow-md shadow-pink-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-purple-950 truncate">AI Credit Tracker</h1>
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-purple-600">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="syncLabel">Connecting...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-purple-200 bg-white hover:bg-pink-50 text-purple-800 transition">
+          <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+          </svg>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- 1. Prominent Hero Balance Card (Starts at 0) -->
+    <section class="rounded-3xl bg-white border border-purple-200/80 shadow-xl shadow-purple-200/40 overflow-hidden">
+      <div class="p-6 sm:p-8 bg-gradient-to-br from-pink-500 via-fuchsia-500 to-purple-600 text-white">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-pink-100">Current Credits Remaining</p>
+            <div class="mt-2 flex items-baseline gap-3 flex-wrap">
+              <span id="statRemaining" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums">0</span>
+              <span class="text-base sm:text-lg font-medium text-pink-100">credits</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="heroQuickTopupBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-white text-purple-700 hover:bg-pink-50 font-bold text-sm shadow-md transition">
+              + Top Up with QR
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Progress Bar -->
+        <div class="mt-6 space-y-2">
+          <div class="w-full h-3 rounded-full bg-white/25 overflow-hidden">
+            <div id="poolProgressBar" class="progress-fill h-full rounded-full bg-white" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-pink-100 font-medium">
+            <span id="statPercentText">0% remaining</span>
+            <span id="statLogCount">0 activities logged</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Summary Row -->
+      <div class="grid grid-cols-2 divide-x divide-purple-100 bg-white">
+        <div class="p-4 sm:p-5 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wider text-purple-500">Total Topped Up</p>
+          <p id="statTotalTopups" class="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums">+0</p>
+        </div>
+        <div class="p-4 sm:p-5 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wider text-purple-500">Total Used</p>
+          <p id="statTotalUsed" class="mt-1 text-2xl sm:text-3xl font-extrabold text-pink-600 tabular-nums">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. User Check-In / Profile Card (Required Name & Email) -->
+    <section class="rounded-3xl bg-white border border-purple-200/80 shadow-md shadow-purple-100/60 p-5 sm:p-6">
+      <!-- Active Profile View -->
+      <div id="profileSavedView" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="profileAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
+            ?
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold uppercase tracking-wider text-pink-500">Signed in as</p>
+            <p id="profileDisplayName" class="text-base font-bold text-purple-950 truncate">—</p>
+            <p id="profileDisplayEmail" class="text-xs sm:text-sm text-purple-600 truncate">—</p>
+          </div>
+        </div>
+        <button id="switchUserBtn" type="button" class="px-4 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-pink-50 text-purple-700 text-xs sm:text-sm font-semibold transition shrink-0">
+          Switch User
+        </button>
+      </div>
+
+      <!-- Check-in Form View -->
+      <form id="profileForm" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-purple-950">Your Details</h2>
+            <p class="text-xs text-purple-600">Enter your name and email before logging usage or paying with QR.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="userNameInput" class="block text-xs font-semibold text-purple-800 mb-1.5">Full Name <span class="text-pink-500">*</span></label>
+            <input id="userNameInput" type="text" required placeholder="e.g. Aina Rahman"
+              class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+          </div>
+          <div>
+            <label for="userEmailInput" class="block text-xs font-semibold text-purple-800 mb-1.5">Email Address <span class="text-pink-500">*</span></label>
+            <input id="userEmailInput" type="email" required placeholder="e.g. aina@example.com"
+              class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white text-sm font-bold shadow-md shadow-pink-500/20 transition">
+            Save My Details
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Main Action Card with 2 Big Tabs: Log Usage | Top Up with QR -->
+    <section class="rounded-3xl bg-white border border-purple-200/80 shadow-lg shadow-purple-100/70 overflow-hidden">
+      <!-- Big Tab Switcher -->
+      <div class="grid grid-cols-2 p-2 bg-purple-50/80 border-b border-purple-100 gap-2">
+        <button id="tabUsageBtn" type="button" class="py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
+          </svg>
+          <span>Log Usage</span>
+        </button>
+        <button id="tabTopupBtn" type="button" class="py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-purple-700 hover:bg-white/70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Top Up with QR</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Log Usage -->
+      <div id="tabUsagePanel" class="p-6 sm:p-8">
+        <form id="usageForm" class="max-w-xl mx-auto space-y-5">
+          <div class="text-center">
+            <h3 class="text-lg font-extrabold text-purple-950">Subtract Credits Used</h3>
+            <p class="text-xs sm:text-sm text-purple-600 mt-0.5">Record how many credits you used, or enter your new remaining balance.</p>
+          </div>
+
+          <!-- Toggle: Amount Used vs New Balance -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="usageAmountInput" id="usageAmountLabel" class="text-xs font-bold text-purple-900">Credits Used <span class="text-pink-500">*</span></label>
+              <div class="inline-flex rounded-xl bg-purple-100/80 p-1 text-xs font-semibold">
+                <button type="button" id="usageModeDeltaBtn" class="px-3 py-1 rounded-lg bg-white text-purple-900 shadow-sm transition">Amount Used</button>
+                <button type="button" id="usageModeBalanceBtn" class="px-3 py-1 rounded-lg text-purple-600 hover:text-purple-900 transition">New Balance</button>
+              </div>
+            </div>
+            <input id="usageAmountInput" type="number" step="any" required placeholder="e.g. 50"
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-200 bg-purple-50/40 text-lg font-bold text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:border-pink-500 transition" />
+            <p id="usagePreviewText" class="mt-2 text-xs font-medium text-purple-600 min-h-[1rem]"></p>
+          </div>
+
+          <div>
+            <label for="usageNoteInput" class="block text-xs font-bold text-purple-900 mb-1.5">AI Tool / Note <span class="font-normal text-purple-400">(optional)</span></label>
+            <input id="usageNoteInput" type="text" placeholder="e.g. Midjourney images, Video generation, ChatGPT"
+              class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+          </div>
+
+          <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-base shadow-lg shadow-pink-500/25 transition">
+            Save Usage
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 2: Top Up with QR (Malaysia National QR / DuitNow) -->
+      <div id="tabTopupPanel" class="hidden p-6 sm:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start">
+
+          <!-- QR Code Display Card -->
+          <div class="flex flex-col items-center">
+            <!-- DuitNow-style Pink Frame -->
+            <div class="w-full max-w-xs rounded-3xl bg-[#ED0066] p-4 shadow-xl shadow-pink-500/25 text-center">
+              <div class="bg-white rounded-2xl p-3 flex items-center justify-center min-h-[240px] relative overflow-hidden">
+                <img id="qrCodeImg"
+                  src="GEM_PHOTO_18B4E120-30C7-46B5-AE3B-6521E421BCC5_L0_001_recent_photo_253FE964-DCCD-4048-9821-E5D9A61D759F.jpg"
+                  alt="Malaysia National QR Code"
+                  class="w-full h-auto max-h-64 object-contain rounded-lg"
+                />
+                <!-- Fallback placeholder shown only if local image path fails to load -->
+                <div id="qrFallbackBox" class="hidden flex-col items-center justify-center gap-3 p-4 text-center">
+                  <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                    </svg>
+                  </div>
+                  <p class="text-xs font-semibold text-purple-900">QR image preview unavailable here.</p>
+                  <p class="text-[11px] text-purple-500">Tap below to load your QR screenshot directly.</p>
+                </div>
+              </div>
+              <p class="mt-3 text-white font-bold text-sm tracking-wide">Malaysia National QR</p>
+            </div>
+
+            <!-- Receiving Account Info -->
+            <div class="mt-4 w-full max-w-xs rounded-2xl bg-purple-50 border border-purple-200 px-4 py-3 text-center">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-purple-500">Receiving Account</p>
+              <p class="text-sm font-bold text-purple-950 mt-0.5">Pay&amp;Save Account</p>
+              <p class="text-sm font-mono font-semibold text-pink-600">*******3735</p>
+            </div>
+
+            <!-- Upload / Replace QR photo button -->
+            <div class="mt-3">
+              <label for="qrUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-purple-200 text-purple-700 hover:bg-pink-50 transition">
+                <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Upload / Replace QR Photo</span>
+              </label>
+              <input id="qrUploadInput" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Instructions + Submit Top-Up Form -->
+          <div class="space-y-5">
+            <div class="rounded-2xl bg-gradient-to-br from-pink-50 to-purple-50 border border-pink-200/80 p-4 space-y-2">
+              <h3 class="text-sm font-extrabold text-purple-950">How to Top Up</h3>
+              <ol class="text-xs sm:text-sm text-purple-800 space-y-1.5 list-decimal list-inside">
+                <li>Scan the QR code using your banking app or e-wallet.</li>
+                <li>Enter the amount and pay to <strong>Pay&amp;Save Account *******3735</strong>.</li>
+                <li>Fill in the credits purchased and payment reference below to log your top-up.</li>
+              </ol>
+            </div>
+
+            <form id="topupForm" class="space-y-4">
+              <div>
+                <label for="topupCreditsInput" class="block text-xs font-bold text-purple-900 mb-1.5">Credits Purchased <span class="text-pink-500">*</span></label>
+                <input id="topupCreditsInput" type="number" step="any" min="0.01" required placeholder="e.g. 1000"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 bg-purple-50/40 text-base font-bold text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:border-pink-500 transition" />
+              </div>
+
+              <div>
+                <label for="topupAmountRmInput" class="block text-xs font-bold text-purple-900 mb-1.5">Amount Paid (RM) <span class="font-normal text-purple-400">(optional)</span></label>
+                <input id="topupAmountRmInput" type="number" step="0.01" min="0" placeholder="e.g. 50.00"
+                  class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 tabular-nums placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+              </div>
+
+              <div>
+                <label for="topupRefInput" class="block text-xs font-bold text-purple-900 mb-1.5">Payment Reference No. <span class="text-pink-500">*</span></label>
+                <input id="topupRefInput" type="text" required placeholder="e.g. TNG12345678 / DuitNow Ref"
+                  class="w-full px-4 py-3 rounded-2xl border border-purple-200 bg-purple-50/40 text-sm text-purple-950 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+              </div>
+
+              <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition">
+                I've Paid — Submit Top-Up
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Simple Activity History Table -->
+    <section class="rounded-3xl bg-white border border-purple-200/80 shadow-lg shadow-purple-100/70 overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-purple-950">Activity History</h2>
+          <p class="text-xs text-purple-600">Shared live log of all usage and QR top-ups</p>
+        </div>
+        <div class="relative">
+          <svg class="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input id="searchLogInput" type="text" placeholder="Search name, email, ref..."
+            class="w-full sm:w-64 pl-10 pr-4 py-2.5 rounded-2xl border border-purple-200 bg-purple-50/40 text-xs sm:text-sm text-purple-950 placeholder:text-purple-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-purple-50/70 border-b border-purple-100 text-[11px] font-bold uppercase tracking-wider text-purple-600">
+              <th class="px-5 py-3.5">Date / Time</th>
+              <th class="px-5 py-3.5">Name &amp; Email</th>
+              <th class="px-5 py-3.5">Type</th>
+              <th class="px-5 py-3.5 text-right">Credits Change</th>
+              <th class="px-5 py-3.5 text-right">Balance After</th>
+              <th class="px-5 py-3.5">Note / Ref</th>
+              <th class="px-5 py-3.5 text-right">Delete</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody" class="divide-y divide-purple-100/80 text-sm"></tbody>
+        </table>
+      </div>
+
+      <div id="logsEmptyState" class="py-12 px-4 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-pink-50 text-pink-400 flex items-center justify-center mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-purple-900">No activity yet</p>
+        <p class="text-xs text-purple-500 mt-1">Starting balance is 0. Use <strong>Top Up with QR</strong> to add your first credits!</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pb-6 text-center text-[11px] text-purple-500 space-y-1">
+      <p>Session ID: <code id="displayUserId" class="px-2 py-0.5 rounded-lg bg-white/80 border border-purple-200 font-mono">initializing...</code></p>
+    </footer>
+  </main>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-purple-950/50 backdrop-blur-sm">
+    <div class="animate-pop w-full max-w-sm rounded-3xl bg-white border border-purple-200 shadow-2xl p-6 space-y-4">
+      <h3 class="text-base font-extrabold text-purple-950">Delete this entry?</h3>
+      <p class="text-xs sm:text-sm text-purple-600">Deleting it will automatically recalculate the remaining credits balance.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-purple-200 text-purple-700 hover:bg-purple-50 transition">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- App Script with Real-time Firestore Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, addDoc, deleteDoc, collection, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudConnected = false;
+
+    // Starting balance is always 0 credits
+    const STARTING_BALANCE = 0;
+
+    let logs = [];
+    let userProfile = { name: '', email: '' };
+    let usageMode = 'delta'; // 'delta' | 'balance'
+    let pendingDeleteId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function formatNum(n) {
+      return (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleString(undefined, {
+        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-purple-700 text-white'
+          : 'bg-gradient-to-r from-pink-500 to-purple-600 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold ${cls} transition-all duration-300`;
+      el.textContent = msg;
+      $('toastContainer').appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function setSyncStatus(connected, label) {
+      isCloudConnected = connected;
+      $('syncLabel').textContent = label;
+      $('syncDot').className = connected
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    // Load/save user profile in browser for convenience
+    function loadSavedProfile() {
+      try {
+        const raw = localStorage.getItem('ai_credit_tracker_profile');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.name && parsed?.email) {
+            userProfile = { name: parsed.name, email: parsed.email };
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+      renderProfile();
+    }
+
+    function saveProfileLocally(name, email) {
+      userProfile = { name: name.trim(), email: email.trim() };
+      try {
+        localStorage.setItem('ai_credit_tracker_profile', JSON.stringify(userProfile));
+      } catch (e) { /* ignore storage errors */ }
+      renderProfile();
+    }
+
+    function renderProfile() {
+      const hasProfile = Boolean(userProfile.name && userProfile.email);
+      $('profileSavedView').classList.toggle('hidden', !hasProfile);
+      $('profileForm').classList.toggle('hidden', hasProfile);
+      if (hasProfile) {
+        const initials = userProfile.name.split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase() || '?';
+        $('profileAvatar').textContent = initials;
+        $('profileDisplayName').textContent = userProfile.name;
+        $('profileDisplayEmail').textContent = userProfile.email;
+      } else {
+        $('userNameInput').value = userProfile.name || '';
+        $('userEmailInput').value = userProfile.email || '';
+      }
+    }
+
+    function requireProfile() {
+      if (!userProfile.name || !userProfile.email) {
+        // Also check if user typed into visible inputs without pressing Save
+        const typedName = $('userNameInput').value.trim();
+        const typedEmail = $('userEmailInput').value.trim();
+        if (typedName && typedEmail) {
+          saveProfileLocally(typedName, typedEmail);
+          return true;
+        }
+        showToast('Please enter your Name and Email first', 'error');
+        $('profileForm').classList.remove('hidden');
+        $('profileSavedView').classList.add('hidden');
+        $('userNameInput').focus();
+        return false;
+      }
+      return true;
+    }
+
+    // Core Math
+    function computeMetrics() {
+      const chronological = [...logs].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      let balance = STARTING_BALANCE;
+      let totalTopups = 0;
+      let totalUsed = 0;
+      const snapshotMap = {};
+
+      chronological.forEach(entry => {
+        const delta = Number(entry.delta) || 0;
+        balance += delta;
+        snapshotMap[entry.id] = balance;
+        if (delta > 0) totalTopups += delta;
+        else if (delta < 0) totalUsed += Math.abs(delta);
+      });
+
+      const pctRemaining = totalTopups > 0
+        ? Math.min(100, Math.max(0, (balance / totalTopups) * 100))
+        : 0;
+
+      return {
+        balance,
+        totalTopups,
+        totalUsed,
+        pctRemaining,
+        snapshotMap,
+        logsNewestFirst: [...chronological].reverse()
+      };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+      $('statRemaining').textContent = formatNum(m.balance);
+      $('statTotalTopups').textContent = `+${formatNum(m.totalTopups)}`;
+      $('statTotalUsed').textContent = formatNum(m.totalUsed);
+      $('poolProgressBar').style.width = `${m.pctRemaining}%`;
+      $('statPercentText').textContent = `${m.pctRemaining.toFixed(0)}% remaining`;
+      $('statLogCount').textContent = `${logs.length} ${logs.length === 1 ? 'activity' : 'activities'} logged`;
+
+      // Filter & render logs table
+      const q = $('searchLogInput').value.trim().toLowerCase();
+      const filtered = m.logsNewestFirst.filter(entry => {
+        if (!q) return true;
+        const hay = `${entry.name || ''} ${entry.email || ''} ${entry.type || ''} ${entry.note || ''} ${entry.reference || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = $('logsTableBody');
+      const empty = $('logsEmptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = filtered.map(entry => {
+          const delta = Number(entry.delta) || 0;
+          const isTopup = delta > 0;
+          const typeBadge = isTopup
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">QR Top-Up</span>'
+            : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-700">Usage</span>';
+
+          const noteParts = [];
+          if (entry.amountRm) noteParts.push(`RM ${Number(entry.amountRm).toFixed(2)}`);
+          if (entry.reference) noteParts.push(`Ref: ${entry.reference}`);
+          if (entry.note) noteParts.push(entry.note);
+          const noteDisplay = noteParts.join(' • ') || '—';
+
+          return `
+            <tr class="hover:bg-pink-50/40 transition-colors">
+              <td class="px-5 py-3.5 text-xs text-purple-600 whitespace-nowrap">${formatDateTime(entry.timestamp)}</td>
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <p class="font-bold text-purple-950 text-xs sm:text-sm">${escapeHtml(entry.name || 'Unknown')}</p>
+                <p class="text-[11px] text-purple-500">${escapeHtml(entry.email || '')}</p>
+              </td>
+              <td class="px-5 py-3.5 whitespace-nowrap">${typeBadge}</td>
+              <td class="px-5 py-3.5 text-right font-extrabold tabular-nums whitespace-nowrap ${isTopup ? 'text-emerald-600' : 'text-pink-600'}">
+                ${isTopup ? '+' : ''}${formatNum(delta)}
+              </td>
+              <td class="px-5 py-3.5 text-right font-semibold tabular-nums text-purple-900 whitespace-nowrap">
+                ${formatNum(m.snapshotMap[entry.id])}
+              </td>
+              <td class="px-5 py-3.5 text-xs text-purple-600 max-w-xs truncate" title="${escapeHtml(noteDisplay)}">
+                ${escapeHtml(noteDisplay)}
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                <button type="button" data-delete-id="${entry.id}" class="p-1.5 rounded-lg text-purple-300 hover:text-pink-600 hover:bg-pink-50 transition" title="Delete entry">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-delete-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingDeleteId = btn.dataset.deleteId;
+            $('confirmDeleteModal').classList.remove('hidden');
+          });
+        });
+      }
+
+      updateUsagePreview();
+    }
+
+    function updateUsagePreview() {
+      const val = parseFloat($('usageAmountInput').value);
+      const preview = $('usagePreviewText');
+      if (isNaN(val)) {
+        preview.textContent = '';
+        return;
+      }
+      const { balance } = computeMetrics();
+      if (usageMode === 'balance') {
+        const diff = val - balance;
+        preview.innerHTML = `Change: <strong class="${diff >= 0 ? 'text-emerald-600' : 'text-pink-600'}">${diff >= 0 ? '+' : ''}${formatNum(diff)} credits</strong> from current (${formatNum(balance)})`;
+      } else {
+        const next = balance - Math.abs(val);
+        preview.innerHTML = `New remaining balance: <strong class="text-purple-900">${formatNum(next)} credits</strong>`;
+      }
+    }
+
+    // Firestore write helpers (with offline/local fallback)
+    async function addLogEntry(entry) {
+      const payload = {
+        ...entry,
+        timestamp: new Date().toISOString(),
+        createdBy: currentUser?.uid || 'local-user'
+      };
+      if (isCloudConnected && db && currentUser) {
+        const col = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
+        await addDoc(col, payload);
+      } else {
+        logs.push({ id: `local-${Date.now()}-${Math.random()}`, ...payload });
+        renderAll();
+      }
+    }
+
+    async function removeLogEntry(id) {
+      if (isCloudConnected && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'logs', id);
+        await deleteDoc(ref);
+      } else {
+        logs = logs.filter(x => x.id !== id);
+        renderAll();
+      }
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      const activeCls = 'py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md';
+      const idleCls = 'py-3.5 px-4 rounded-2xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 text-purple-700 hover:bg-white/70';
+      if (tab === 'topup') {
+        $('tabTopupBtn').className = activeCls;
+        $('tabUsageBtn').className = idleCls;
+        $('tabTopupPanel').classList.remove('hidden');
+        $('tabUsagePanel').classList.add('hidden');
+      } else {
+        $('tabUsageBtn').className = activeCls;
+        $('tabTopupBtn').className = idleCls;
+        $('tabUsagePanel').classList.remove('hidden');
+        $('tabTopupPanel').classList.add('hidden');
+      }
+    }
+
+    $('tabUsageBtn').addEventListener('click', () => switchTab('usage'));
+    $('tabTopupBtn').addEventListener('click', () => switchTab('topup'));
+    $('heroQuickTopupBtn').addEventListener('click', () => {
+      switchTab('topup');
+      $('tabTopupPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Usage mode toggle
+    $('usageModeDeltaBtn').addEventListener('click', () => {
+      usageMode = 'delta';
+      $('usageModeDeltaBtn').className = 'px-3 py-1 rounded-lg bg-white text-purple-900 shadow-sm transition';
+      $('usageModeBalanceBtn').className = 'px-3 py-1 rounded-lg text-purple-600 hover:text-purple-900 transition';
+      $('usageAmountLabel').innerHTML = 'Credits Used <span class="text-pink-500">*</span>';
+      $('usageAmountInput').placeholder = 'e.g. 50';
+      updateUsagePreview();
+    });
+    $('usageModeBalanceBtn').addEventListener('click', () => {
+      usageMode = 'balance';
+      $('usageModeBalanceBtn').className = 'px-3 py-1 rounded-lg bg-white text-purple-900 shadow-sm transition';
+      $('usageModeDeltaBtn').className = 'px-3 py-1 rounded-lg text-purple-600 hover:text-purple-900 transition';
+      $('usageAmountLabel').innerHTML = 'New Remaining Balance <span class="text-pink-500">*</span>';
+      $('usageAmountInput').placeholder = 'e.g. 450';
+      updateUsagePreview();
+    });
+    $('usageAmountInput').addEventListener('input', updateUsagePreview);
+
+    // Profile events
+    $('profileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('userNameInput').value.trim();
+      const email = $('userEmailInput').value.trim();
+      if (!name || !email) return;
+      saveProfileLocally(name, email);
+      showToast(`Welcome, ${name}!`);
+    });
+    $('switchUserBtn').addEventListener('click', () => {
+      $('profileSavedView').classList.add('hidden');
+      $('profileForm').classList.remove('hidden');
+      $('userNameInput').value = '';
+      $('userEmailInput').value = '';
+      $('userNameInput').focus();
+    });
+
+    // Usage submit
+    $('usageForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireProfile()) return;
+      const val = parseFloat($('usageAmountInput').value);
+      const note = $('usageNoteInput').value.trim();
+      if (isNaN(val)) return;
+
+      const { balance } = computeMetrics();
+      const delta = usageMode === 'balance' ? (val - balance) : -Math.abs(val);
+      if (delta === 0) {
+        showToast('No change from current balance', 'info');
+        return;
+      }
+
+      try {
+        await addLogEntry({
+          name: userProfile.name,
+          email: userProfile.email,
+          type: delta > 0 ? 'topup' : 'usage',
+          delta,
+          note: note || (usageMode === 'balance' ? `Set balance to ${formatNum(val)}` : ''),
+          reference: ''
+        });
+        $('usageAmountInput').value = '';
+        $('usageNoteInput').value = '';
+        showToast('Usage saved!');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save usage', 'error');
+      }
+    });
+
+    // Top-Up with QR submit
+    $('topupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireProfile()) return;
+      const credits = parseFloat($('topupCreditsInput').value);
+      const amountRm = $('topupAmountRmInput').value ? parseFloat($('topupAmountRmInput').value) : null;
+      const reference = $('topupRefInput').value.trim();
+      if (isNaN(credits) || credits <= 0 || !reference) {
+        showToast('Please enter credits purchased and payment reference', 'error');
+        return;
+      }
+
+      try {
+        await addLogEntry({
+          name: userProfile.name,
+          email: userProfile.email,
+          type: 'topup',
+          delta: Math.abs(credits),
+          amountRm,
+          reference,
+          note: 'Malaysia National QR Top-Up'
+        });
+        $('topupCreditsInput').value = '';
+        $('topupAmountRmInput').value = '';
+        $('topupRefInput').value = '';
+        showToast(`+${formatNum(credits)} credits added!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to submit top-up', 'error');
+      }
+    });
+
+    // QR image fallback & upload/replace handler
+    const qrImg = $('qrCodeImg');
+    const qrFallback = $('qrFallbackBox');
+    qrImg.addEventListener('error', () => {
+      qrImg.classList.add('hidden');
+      qrFallback.classList.remove('hidden');
+      qrFallback.classList.add('flex');
+    });
+
+    $('qrUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        qrImg.src = ev.target.result;
+        qrImg.classList.remove('hidden');
+        qrFallback.classList.add('hidden');
+        qrFallback.classList.remove('flex');
+        showToast('QR photo updated');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Search filter
+    $('searchLogInput').addEventListener('input', renderAll);
+
+    // Delete modal
+    $('cancelDeleteBtn').addEventListener('click', () => {
+      pendingDeleteId = null;
+      $('confirmDeleteModal').classList.add('hidden');
+    });
+    $('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      try {
+        await removeLogEntry(pendingDeleteId);
+        $('confirmDeleteModal').classList.add('hidden');
+        showToast('Entry deleted & balance updated');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to delete entry', 'error');
+      } finally {
+        pendingDeleteId = null;
+      }
+    });
+
+    // Export CSV
+    $('exportCsvBtn').addEventListener('click', () => {
+      const m = computeMetrics();
+      if (m.logsNewestFirst.length === 0) {
+        showToast('No activity to export yet', 'info');
+        return;
+      }
+      const headers = ['Date/Time', 'Name', 'Email', 'Type', 'Credits Change', 'Balance After', 'Amount RM', 'Reference', 'Note'];
+      const rows = m.logsNewestFirst.map(e => [
+        e.timestamp,
+        `"${String(e.name || '').replace(/"/g, '""')}"`,
+        `"${String(e.email || '').replace(/"/g, '""')}"`,
+        e.type,
+        e.delta,
+        m.snapshotMap[e.id],
+        e.amountRm || '',
+        `"${String(e.reference || '').replace(/"/g, '""')}"`,
+        `"${String(e.note || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-credit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    });
+
+    // Initialize App & Firestore
+    async function initApp() {
+      loadSavedProfile();
+
+      if (!hasFirebaseConfig) {
+        setSyncStatus(false, 'Local mode');
+        $('displayUserId').textContent = 'local-session';
+        renderAll();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          setSyncStatus(false, 'Auth unavailable');
+          renderAll();
+          return;
+        }
+
+        $('displayUserId').textContent = currentUser.uid;
+        setSyncStatus(true, 'Live sync');
+
+        const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
+        onSnapshot(logsCol, (snap) => {
+          logs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }, (err) => {
+          console.error('Firestore listener error:', err);
+          setSyncStatus(false, 'Sync error');
+        });
+      } catch (err) {
+        console.error('Init error:', err);
+        setSyncStatus(false, 'Offline mode');
+        $('displayUserId').textContent = 'offline-session';
+        renderAll();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
